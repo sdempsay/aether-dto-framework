@@ -26,3 +26,4 @@ Task tracker for Aether (`PRD.md`).
 | T7 | Type-level validation annotations (deferred from MVP design) | pending | [#6](https://github.com/sdempsay/aether-dto-framework/issues/6) |
 | T8 | Wishlist: GraphQL / generic frontend query after list/filter exists | wishlist | [#7](https://github.com/sdempsay/aether-dto-framework/issues/7) — after T9 / filtering; not basic list |
 | T9 | Store read-all / list (unfiltered enumeration on `AetherResourceStore`) | complete | [#11](https://github.com/sdempsay/aether-dto-framework/issues/11) — `list(onError, principal)` |
+| T10 | Cut 1.0.0 from `1.0-release` (match exceptional) | in_progress | [#13](https://github.com/sdempsay/aether-dto-framework/issues/13) |
