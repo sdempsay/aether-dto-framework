@@ -91,7 +91,7 @@ Reactor parent: `dempsay-felix-parent`. Public packages via `felix.bundle.export
 | Package | Contents |
 |---------|----------|
 | `…api.annotations` | `@AetherRecord`, `@Unique`, `@Singleton`, length/regex/`@Nullable` |
-| `…api.access` | `AetherPrincipal` |
+| `…api.access` | `AetherPrincipal`, `AetherAccessControl`, checking store decorators |
 | `…api.builder` | `AetherBuilder` |
 | `…api.failure` | `AetherFailure`, `AetherException`, `AetherResponses` |
 | `…api.validation` | `ValidationException` |

@@ -2,4 +2,4 @@
 
 Presence of this file enables JUnit via dempsay-parent (file-exists profile).
 
-Covers store ports, AetherFailure, in-memory providers, @Unique, and @Singleton.
+Covers store ports, AetherFailure, AAA checking decorators, @Unique, and @Singleton.

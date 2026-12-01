@@ -73,8 +73,9 @@ public interface AetherResourceStore<T> {
      * stable enumeration. No filter, pagination, or query language (see
      * backlog for filtered query).
      *
-     * <p>{@code principal} is reserved for future AAA (may filter denied rows
-     * or hide existence consistently with {@link #read}).
+     * <p>When wrapped with a checking decorator, denied list returns an empty
+     * list; remaining rows are filtered by read permission (hide existence,
+     * consistent with {@link #read}).
      *
      * @param onError failure listener
      * @param principal caller identity

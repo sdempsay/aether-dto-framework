@@ -1,5 +1,18 @@
 # Actions log
 
+## 2026-11-30 — T6 polish and close #5
+
+- Marked persistence design implemented in `PRD-updated.md` / `PRD.md`; T6 complete in `TODO.md`.
+- README: `aether-runtime` vs `aether-store-memory` / `aether-store-fs` dependency choice; AAA wrap pointer.
+- GitHub #5 retitled and acceptance criteria checked against the tree (`Fixes #5` on the PR).
+
+## 2026-11-30 — T6 AAA checking decorator
+
+- `AetherAccessControl` + `AetherAccessAction` in `org.dempsay.aether.api.access`.
+- `AllowAllAetherAccessControl` for tests; `CheckingAetherResourceStore` / `CheckingAetherSingletonStore` wrap any store port.
+- Denied create → `Forbidden`; denied read/update/delete → `NotFound` (no delegate call); denied list → empty list; list filters unread ids.
+- Tests in `aether-api`; docs in AGENT-USAGE / agents / PRD-updated.
+
 ## 2026-07-20 — @AetherRecord CLASS retention for multi-module store-gen
 
 - `@AetherRecord` retention SOURCE → CLASS so `aether-store-gen` can detect markers on

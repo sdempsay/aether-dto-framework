@@ -63,7 +63,7 @@ Mirror of review-pipeline hybrid tracker:
 
 ## Persistence layer design (T6 / issue #5)
 
-Design status: **agreed direction** (not yet implemented). Tracks [issue #5](https://github.com/sdempsay/aether-dto-framework/issues/5).
+Design status: **implemented** (T6 / [issue #5](https://github.com/sdempsay/aether-dto-framework/issues/5)). Follow-ons out of this issue: JDBC and other store modules, filtered query (T8 / [#7](https://github.com/sdempsay/aether-dto-framework/issues/7)).
 
 ### Goals
 
@@ -472,9 +472,9 @@ Providers implement the same interfaces; they never depend on each other. OSGi l
 2. **New module `aether-store-fs`** — FS JSON multi-resource CRUD.  
 3. **Unique indexes** for `@Unique` groups (in `aether-store-fs`).  
 4. **Singleton** FS implementation.  
-5. Checking decorator / `AetherAccessControl` if not already thin-stubbed.  
-6. Docs: consumer deps (`aether-store-fs` vs `aether-runtime` vs in-memory for tests).  
-7. Later: **`aether-store-jdbc`** as its own module.
+5. Checking decorator / `AetherAccessControl` — **done** (`AllowAllAetherAccessControl`, `CheckingAetherResourceStore`, `CheckingAetherSingletonStore` in `api.access`). Denied create → Forbidden; denied read/update/delete → NotFound without delegate; denied list → empty list; list also filters by Read.  
+6. Docs: consumer deps (`aether-store-fs` vs `aether-runtime` vs in-memory for tests) — **done** (README, AGENT-USAGE).  
+7. Later: **`aether-store-jdbc`** as its own module (not part of T6).
 
 ### Key decisions (summary)
 

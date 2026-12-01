@@ -267,11 +267,11 @@ public final class NamedDtoBuilder implements AetherBuilder<NamedDto>, Named {
 |--------|--------|
 | Auto-generated `JsonAdapter<MyDto>` | Requires runtime reflection (Gson limitation) — out of scope. |
 | XML support (`@XmlElement`, etc.) | Focus on JSON + simplicity. |
-| Direct DB binding (JDBC/Hibernate) | Future work in `aether-runtime`. |
+| Direct DB binding (JDBC/Hibernate) | Follow-on provider module (`aether-store-jdbc`), not `aether-runtime`. |
 
-### Persistence layer (post-MVP design)
+### Persistence layer (T6)
 
-Agreed design for resource CRUD, metadata envelope, uniqueness, singleton types, and a filesystem JSON first backend is recorded in **`PRD-updated.md`** (section *Persistence layer design*) and tracked as [issue #5](https://github.com/sdempsay/aether-dto-framework/issues/5) / TODO **T6**. Summary: HTTP-like `create`/`read`/`update`/`delete`, store-owned `AetherResourceMetadata` (id, timestamps, random-UUID version etag required on update), `@Unique` field groups, `@Singleton` + id-free store API, first implementation as `{root}/{type}/{id}.json`. **One Maven module/JAR (future OSGi bundle) per persistence provider** (`aether-store-fs`, …); `aether-runtime` remains a DTO dependency aggregator only.
+Implemented: resource CRUD, metadata envelope, uniqueness, singleton types, filesystem JSON first backend, in-memory provider, and AAA checking decorator. Design record: **`PRD-updated.md`** (section *Persistence layer design*) / [issue #5](https://github.com/sdempsay/aether-dto-framework/issues/5) / TODO **T6**. Summary: HTTP-like `create`/`read`/`update`/`delete` plus unfiltered `list`, store-owned `AetherResourceMetadata` (id, timestamps, random-UUID version etag required on update, createdBy/updatedBy), `@Unique` field groups, `@Singleton` + id-free store API, FS layout `{root}/{type}/{id}.json`. **One Maven module/JAR/OSGi bundle per persistence provider** (`aether-store-memory`, `aether-store-fs`, …); `aether-runtime` remains a DTO dependency aggregator only.
 
 ---
 

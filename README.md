@@ -17,6 +17,18 @@ Aether is a minimal, annotation-driven, compile-time-generated persistence DTO l
 | `aether-store-fs` | Filesystem JSON store provider (Gson) | Bundle; exports `org.dempsay.aether.store.fs` |
 | `aether-store-gen` | `@AetherStoreProviders` + provider adapter processor | Compile-time / server only; no public runtime exports |
 
+**Which artifact to depend on**
+
+| Need | Depend on |
+|------|-----------|
+| DTO annotations + builders only | `aether-runtime` (pulls `aether-api` + exceptional) **or** `aether-api` + `exceptional` |
+| Persist / unit-test stores | Add **`aether-store-memory`** (tests) and/or **`aether-store-fs`** (JSON files under a root directory) |
+| OSGi | `aether-api` + the provider bundle(s); do **not** install `aether-runtime` (empty exports) |
+
+`aether-runtime` does **not** embed a store. JDBC and other backends are future `aether-store-*` modules.
+
+Optional AAA: wrap a store with `CheckingAetherResourceStore` / `CheckingAetherSingletonStore` (`AetherAccessControl.allowAll()` for tests). See [AGENT-USAGE.md](AGENT-USAGE.md).
+
 ## Quick Start
 
 Add `aether-runtime` and register the annotation processor:
