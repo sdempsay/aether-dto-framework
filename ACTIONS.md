@@ -1,5 +1,11 @@
 # Actions log
 
+## 2026-11-30 — Release line: 1.0-release (match exceptional)
+
+- `1.0.x` tags go on `1.0-release`; `master` stays `1.1.0-SNAPSHOT`. Documented in `agents.md`.
+- Aether [#13](https://github.com/sdempsay/aether-dto-framework/issues/13) (cut 1.0.0). Felix-parent process fix: [sdempsay/dempsay-felix-parent#1](https://github.com/sdempsay/dempsay-felix-parent/issues/1).
+- AGENT-USAGE: example consumer POMs use `1.1.0-SNAPSHOT` (not invalid `1.0.0-SNAPSHOT`).
+
 ## 2026-11-30 — T6 polish and close #5
 
 - Marked persistence design implemented in `PRD-updated.md` / `PRD.md`; T6 complete in `TODO.md`.

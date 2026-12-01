@@ -10,6 +10,25 @@ Guidance for AI agents working in this repository. Global rules in `~/.grok/AGEN
 - Use `gh` (not `glab`) for issues and PRs
 - Prefer PRs over direct-only workflows when shipping backlog items linked to issues
 
+## Releases (match exceptional)
+
+`1.0.x` tags live on **`1.0-release`**, not on `master`. Same layout as [exceptional-java](https://github.com/sdempsay/exceptional-java) (`origin/1.0-release`).
+
+| Branch | POM | Tags |
+|--------|-----|------|
+| `master` | `1.1.0-SNAPSHOT` (tracks `1.0.x`) | none for `1.0.x` |
+| `1.0-release` | last `1.0.N` **release** version | `1.0.0`, `1.0.1`, … |
+
+Cut a `1.0.N` patch:
+
+1. Merge `master` into `1.0-release`
+2. Pin reactor parent to a **released** `dempsay-felix-parent` (not a SNAPSHOT); empty `relativePath` so the sibling SNAPSHOT checkout is not used
+3. Set every module version to `1.0.N` (release version, not SNAPSHOT)
+4. `mvn -DskipDocker install`; commit; tag `1.0.N` on that commit; push branch + tag
+5. Leave `1.0-release` at `1.0.N`. Leave `master` at `1.1.0-SNAPSHOT`. Do **not** SNAPSHOT-bump `1.0-release` after the tag.
+
+Javadoc `@since` stays on the `1.0.x` line (first API = `1.0.0`). Never use the POM SNAPSHOT string as `@since`.
+
 ## Backlog (TODO.md + GitHub Issues)
 
 Hybrid tracker (same pattern as review-pipeline):

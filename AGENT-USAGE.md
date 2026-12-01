@@ -35,7 +35,7 @@ Aether is a **compile-time–generated** DTO + persistence-port layer for **Java
 | Field | Value |
 |-------|--------|
 | groupId | `org.dempsay.aether` |
-| version | Match installed (e.g. `1.1.0-SNAPSHOT`) |
+| version | Development: `1.1.0-SNAPSHOT`. Releases: `1.0.N` tags on branch `1.0-release` (first release `1.0.0`). |
 | Public packages | **`org.dempsay.aether.api.*`** only |
 | Provider packages | `org.dempsay.aether.store.memory`, `…store.fs`, `…store.gen` |
 
@@ -81,7 +81,7 @@ org.dempsay.aether.store.gen         # @AetherStoreProviders → aether-store-ge
   <!-- Prefer dempsay-parent or dempsay-felix-parent; versions illustrative -->
   <groupId>org.example</groupId>
   <artifactId>my-app</artifactId>
-  <version>1.0.0-SNAPSHOT</version>
+  <version>1.1.0-SNAPSHOT</version>
   <packaging>jar</packaging>
 
   <properties>
@@ -344,7 +344,7 @@ Java EE requirement: **JavaSE 21** (`Require-Capability: osgi.ee`).
 
 <groupId>org.example</groupId>
 <artifactId>my-api</artifactId>
-<version>1.0.0-SNAPSHOT</version>
+<version>1.1.0-SNAPSHOT</version>
 <packaging>jar</packaging>
 
 <properties>
