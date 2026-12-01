@@ -5,6 +5,7 @@
 - `1.0.x` tags go on `1.0-release`; `master` stays `1.1.0-SNAPSHOT`. Documented in `agents.md`.
 - Aether [#13](https://github.com/sdempsay/aether-dto-framework/issues/13) (cut 1.0.0). Felix-parent process fix: [sdempsay/dempsay-felix-parent#1](https://github.com/sdempsay/dempsay-felix-parent/issues/1).
 - AGENT-USAGE: example consumer POMs use `1.1.0-SNAPSHOT` (not invalid `1.0.0-SNAPSHOT`).
+- Tag `1.0.0` on `1.0-release`: POM `1.0.0`, parent `dempsay-felix-parent:1.0.0` (`relativePath` empty). `master` stays `1.1.0-SNAPSHOT`.
 
 ## 2026-11-30 — T6 polish and close #5
 
