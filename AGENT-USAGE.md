@@ -52,7 +52,7 @@ Aether is a **compile-time–generated** DTO + persistence-port layer for **Java
 
 ```
 org.dempsay.aether.api.annotations   # @AetherRecord, @Unique, …
-org.dempsay.aether.api.access        # AetherPrincipal
+org.dempsay.aether.api.access        # AetherPrincipal, AetherAccessControl, checking stores
 org.dempsay.aether.api.builder       # AetherBuilder
 org.dempsay.aether.api.failure       # AetherFailure, …
 org.dempsay.aether.api.validation    # ValidationException
@@ -258,7 +258,9 @@ No filter, pagination, or query language on `list` (see wishlist T8 / issue #7).
 
 ```java
 import org.dempsay.aether.api.access.AetherPrincipal;
+import org.dempsay.aether.api.access.CheckingAetherResourceStore;
 import org.dempsay.aether.api.store.AetherPersisted;
+import org.dempsay.aether.api.store.AetherResourceStore;
 import org.dempsay.aether.store.memory.InMemoryAetherResourceStore;
 
 InMemoryAetherResourceStore<UserDto> store =
@@ -266,6 +268,10 @@ InMemoryAetherResourceStore<UserDto> store =
 
 AetherPrincipal principal = AetherPrincipal.user("alice");
 // store.create(onError, principal, user) → ExceptionalResponse<AetherPersisted<UserDto>>
+
+// Optional AAA decorator (allow-all for tests; swap a real AetherAccessControl in prod)
+AetherResourceStore<UserDto> guarded =
+    CheckingAetherResourceStore.allowAll(store);
 ```
 
 ### Filesystem provider — dependency `aether-store-fs`
