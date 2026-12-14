@@ -29,19 +29,17 @@ Cut a `1.0.N` patch:
 
 Javadoc `@since` stays on the `1.0.x` line (first API = `1.0.0`). Never use the POM SNAPSHOT string as `@since`.
 
-## Backlog (TODO.md + GitHub Issues)
+## Backlog (GitHub Issues)
 
-Hybrid tracker (same pattern as review-pipeline):
+All work is tracked in **GitHub Issues** ([open issues](https://github.com/sdempsay/aether-dto-framework/issues)) — acceptance criteria, design, and discussion live there.
 
-- **`TODO.md`** — thin index: task ID, status, issue link (offline-friendly)
-- **GitHub Issues** — acceptance criteria, design, discussion ([open issues](https://github.com/sdempsay/aether-dto-framework/issues))
-- **`ACTIONS.md`** — work log when tasks ship
+**`TODO.md` and `ACTIONS.md` are frozen** (historical record only, as of 2026-12-14). Do not edit them; they may be stale. No new rows, no status marks, no log lines.
 
-**When starting work:** read TODO row → `gh issue view N` for full context (when network available).
+**When starting work:** read the issue (`gh issue view N`) for acceptance criteria and status.
 
-**When shipping:** run code review (below) → PR with `Fixes #N` → issue closes → mark TODO `complete` → one line in `ACTIONS.md`.
+**When shipping:** run code review (below) → PR with `Fixes #N` → issue closes. No TODO/ACTIONS edits.
 
-**When adding work:** open a GitHub issue (body = acceptance criteria) → add a TODO row with status `pending` and the issue link. Do not put long design notes only in `TODO.md`.
+**When adding work:** open a GitHub issue (body = acceptance criteria). Do not put long design notes only in markdown files.
 
 ## Code review (`code-review diff`)
 
@@ -63,14 +61,14 @@ Useful variants:
 
 Expectations:
 
-- Prefer addressing **must-fix** / high-severity findings before ship; note intentional deferrals in `ACTIONS.md` or the PR.
+- Prefer addressing **must-fix** / high-severity findings before ship; note intentional deferrals in the PR.
 - Use `--no-chat` in non-interactive agent sessions (default is already no chat unless `--chat`).
 - Tool is on PATH as `code-review` (install from review-pipeline / `~/tools/code-review`). If missing, say so and fall back to a careful manual review rather than inventing results.
 
 ## Session start
 
-- Read `TODO.md` for task status
-- For pending tasks with issue links, read the issue (`gh issue view N`) for acceptance criteria
+- Read open GitHub issues for task status (`gh issue list`)
+- For pending tasks, read the issue (`gh issue view N`) for acceptance criteria
 - Read `PRD.md` and `PRD-updated.md` for requirements
 - Skim **[AGENT-USAGE.md](AGENT-USAGE.md)** for current coordinates, packages, and consumer wiring
 - Read `~/.grok/rules/maven.md` (this project has `pom.xml`)
