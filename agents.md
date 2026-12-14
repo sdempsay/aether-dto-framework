@@ -27,6 +27,19 @@ Cut a `1.0.N` patch:
 4. `mvn -DskipDocker install`; commit; tag `1.0.N` on that commit; push branch + tag
 5. Leave `1.0-release` at `1.0.N`. Leave `master` at `1.1.0-SNAPSHOT`. Do **not** SNAPSHOT-bump `1.0-release` after the tag.
 
+### Parent pinning (issue #19)
+
+The two branches reference `dempsay-felix-parent` differently, by design:
+
+| Branch | Parent coordinate | `relativePath` |
+|--------|-------------------|----------------|
+| `master` | `1.1.0-SNAPSHOT` | `../dempsay-felix-parent/pom.xml` (sibling checkout; SNAPSHOT is intentional here) |
+| `1.0-release` | `1.0.0` (released; tag `1.0.0` exists in `sdempsay/dempsay-felix-parent`) | empty — never resolve the sibling SNAPSHOT |
+
+The released parent for the `1.0.x` line is **`org.dempsay.maven:dempsay-felix-parent:1.0.0`**. It is published to GitHub Packages (`maven.pkg.github.com/sdempsay/*`) and present in the local repository. A future `1.0.N+1` cut pins the then-current released parent; if no released parent exists at cut time, release `dempsay-felix-parent` first — do not invent a version or let the sibling SNAPSHOT leak into the release build.
+
+Verify a cut before tagging: `mvn -B verify` from the `1.0-release` root must resolve the parent from the repository (empty `relativePath`), and `grep -rn SNAPSHOT --include=pom.xml .` must return nothing.
+
 Javadoc `@since` stays on the `1.0.x` line (first API = `1.0.0`). Never use the POM SNAPSHOT string as `@since`.
 
 ## Backlog (TODO.md + GitHub Issues)
