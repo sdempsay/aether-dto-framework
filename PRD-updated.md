@@ -424,6 +424,7 @@ Processor should reject nonsensical combinations (e.g. treating a `@Singleton` t
 | Unique indexes | In-memory `UniqueIndexTable` rebuilt by scanning JSON on open (under store lock); not separate on-disk index files in v1 |
 | Thread safety | **Store-wide `synchronized` lock** on all ops — correct for multi-thread prototypes; may be slow under load |
 | Writes | Temp file + move (atomic when supported) |
+| java.time | ISO-8601 strings via `GsonSupport` (`toString` / `parse`; `ZoneId.of` on a type-hierarchy adapter so `ZoneRegion` and `ZoneOffset` are covered). Includes `Duration` and `Instant`. Nulls stay null. No reflection into `java.time`. |
 
 Root directory is configuration (constructor), not a global static.
 

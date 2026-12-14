@@ -1,5 +1,12 @@
 # Actions log
 
+## 2026-12-14 — java.time Gson adapters for filesystem documents
+
+- `GsonSupport` encodes `Duration`, `Instant`, and the other `java.time` values as null-safe ISO-8601 strings. `ZoneId` is a type-hierarchy adapter (`ZoneRegion` and `ZoneOffset`).
+- Master previously registered only `Instant` (no `Duration` adapter in the tree). Both resource and singleton filesystem stores already read and write through that Gson.
+- `mvn install` stopped at `aether-api`: `org.dempsay.utils:exceptional:1.0.9` is not on Maven Central, and GitHub Packages returned 401. Tests were not run here.
+- Closes #15. No version bump.
+
 ## 2026-11-30 — Release line: 1.0-release (match exceptional)
 
 - `1.0.x` tags go on `1.0-release`; `master` stays `1.1.0-SNAPSHOT`. Documented in `agents.md`.
