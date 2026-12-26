@@ -1,8 +1,11 @@
 package org.dempsay.aether.store.fs;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.io.IOException;
+import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.concurrent.atomic.AtomicReference;
 
@@ -12,6 +15,7 @@ import org.dempsay.aether.api.failure.AetherFailure;
 import org.dempsay.aether.api.failure.AetherException;
 import org.dempsay.aether.api.store.AetherPersisted;
 import org.dempsay.aether.api.store.UpdateOptions;
+import org.dempsay.utils.exceptional.api.ExceptionalResponse;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -50,6 +54,22 @@ class TestFileSystemAetherSingletonStore {
 
         assertTrue(store.delete(error::set, system).wasNoError());
         assertTrue(store.read(error::set, system).wasError());
+    }
+
+    @Test
+    void corruptSingletonReturnsInternal() throws IOException {
+        store.create(error::set, system, new Config("dark"));
+        final Path document = root.resolve("Config").resolve(FileSystemPaths.SINGLETON_FILE);
+        Files.write(document, new byte[0]);
+        error.set(null);
+
+        final ExceptionalResponse<AetherPersisted<Config>> response = store.read(error::set, system);
+
+        assertTrue(response.wasError());
+        assertInstanceOf(AetherException.class, error.get());
+        assertEquals(AetherFailure.Internal, ((AetherException) error.get()).failure());
+        assertTrue(error.get().getMessage().contains(document.toString()));
+        assertNotNull(error.get().getCause());
     }
 
     @Singleton
