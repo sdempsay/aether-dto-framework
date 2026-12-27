@@ -2,6 +2,7 @@ package org.dempsay.aether.store.fs;
 
 import java.nio.file.DirectoryStream;
 import java.nio.file.Files;
+import java.nio.file.NoSuchFileException;
 import java.nio.file.Path;
 import java.time.Clock;
 import java.time.Instant;
@@ -10,6 +11,7 @@ import java.util.Comparator;
 import java.util.List;
 import java.util.Objects;
 import java.util.UUID;
+import java.util.concurrent.atomic.AtomicReference;
 import java.util.function.Supplier;
 
 import com.google.gson.Gson;
@@ -32,6 +34,7 @@ import org.dempsay.aether.api.failure.AetherException;
 import org.dempsay.utils.exceptional.api.ExceptionalListener;
 import org.dempsay.utils.exceptional.api.ExceptionalResource;
 import org.dempsay.utils.exceptional.api.ExceptionalResponse;
+import org.dempsay.utils.exceptional.api.ExceptionalSupplier;
 
 /**
  * Filesystem JSON {@link org.dempsay.aether.api.store.AetherResourceStore} using Gson.
@@ -98,6 +101,7 @@ public class FileSystemAetherResourceStore<T> extends AbstractAetherResourceStor
         this.versionGenerator = Objects.requireNonNull(versionGenerator, "versionGenerator");
         this.gson = GsonSupport.createGson();
         this.documentIo = new DocumentIo(gson);
+        this.documentIo.cleanupStaleTemps(this.typeDirectory);
         this.uniqueIndexLoaded = false;
     }
 
@@ -155,11 +159,14 @@ public class FileSystemAetherResourceStore<T> extends AbstractAetherResourceStor
                     stream -> {
                         final List<AetherPersisted<T>> collected = new ArrayList<>();
                         for (final Path path : stream) {
-                            final ExceptionalResponse<AetherPersisted<T>> persisted = readPersistedQuiet(path);
+                            final AtomicReference<Exception> cause = new AtomicReference<>();
+                            final ExceptionalResponse<AetherPersisted<T>> persisted =
+                                    readPersistedQuiet(path, cause::set);
                             if (persisted.wasError()) {
                                 throw new AetherException(
                                         AetherFailure.Internal,
-                                        "Failed to read document during list: " + path.getFileName());
+                                        "Failed to read document during list: " + path,
+                                        cause.get());
                             }
                             collected.add(persisted.response());
                         }
@@ -362,18 +369,25 @@ public class FileSystemAetherResourceStore<T> extends AbstractAetherResourceStor
                 () -> Files.newDirectoryStream(typeDirectory, "*.json"),
                 stream -> {
                     for (final Path path : stream) {
-                        final ExceptionalResponse<AetherPersisted<T>> persisted = readPersistedQuiet(path);
+                        final AtomicReference<Exception> cause = new AtomicReference<>();
+                        final ExceptionalResponse<AetherPersisted<T>> persisted =
+                                readPersistedQuiet(path, cause::set);
                         if (persisted.wasError()) {
+                            final Exception error = cause.get();
+                            if (error instanceof NoSuchFileException) {
+                                continue;
+                            }
                             throw new AetherException(
-                                    AetherFailure.NotFound,
-                                    "Failed to read document during index rebuild: " + path.getFileName());
+                                    AetherFailure.Internal,
+                                    "Failed to read document during index rebuild: " + path,
+                                    error);
                         }
                         final ExceptionalResponse<List<UniqueKey>> keys =
                                 uniqueModel.keysOf(persisted.response().resource());
                         if (keys.wasError()) {
                             throw new AetherException(
                                     AetherFailure.Internal,
-                                    "Failed to extract unique keys from: " + path.getFileName());
+                                    "Failed to extract unique keys from: " + path);
                         }
                         uniqueIndex.tryClaim(persisted.response().metadata().id(), keys.response());
                     }
@@ -384,30 +398,56 @@ public class FileSystemAetherResourceStore<T> extends AbstractAetherResourceStor
     private ExceptionalResponse<AetherPersisted<T>> readPersisted(
             final ExceptionalListener onError,
             final Path path) {
-        final ExceptionalResponse<AetherPersisted<T>> read = readPersistedQuiet(path);
+        final AtomicReference<Exception> cause = new AtomicReference<>();
+        final ExceptionalResponse<AetherPersisted<T>> read = readPersistedQuiet(path, cause::set);
         if (read.wasError()) {
+            final Exception error = cause.get();
+            if (error instanceof NoSuchFileException) {
+                return AetherResponses.fail(
+                        onError,
+                        AetherFailure.NotFound,
+                        "Resource not found: " + path,
+                        error);
+            }
             return AetherResponses.fail(
                     onError,
-                    AetherFailure.NotFound,
-                    "Failed to read: " + path.getFileName());
+                    AetherFailure.Internal,
+                    "Failed to read document: " + path,
+                    error);
         }
         return read;
     }
 
-    private ExceptionalResponse<AetherPersisted<T>> readPersistedQuiet(final Path path) {
-        return documentIo.read(path).chain((listener, document) -> {
-            final StoredMetadata meta = document.getMetadata();
-            final T resource = gson.fromJson(document.getResource(), resourceType);
-            return ExceptionalResponse.success(new DefaultAetherPersisted<>(
-                    new DefaultAetherResourceMetadata(
-                            meta.getId(),
-                            meta.getCreatedAt(),
-                            meta.getUpdatedAt(),
-                            meta.getVersion(),
-                            meta.getCreatedBy(),
-                            meta.getUpdatedBy()),
-                    resource));
-        });
+    private ExceptionalResponse<AetherPersisted<T>> readPersistedQuiet(
+            final Path path,
+            final ExceptionalListener onError) {
+        final ExceptionalResponse<StoredDocument> read = documentIo.read(path, onError);
+        if (read.wasError()) {
+            return ExceptionalResponse.failure();
+        }
+        return ExceptionalSupplier.of(() -> toPersisted(path, read.response()))
+                .with(onError)
+                .execute();
+    }
+
+    private AetherPersisted<T> toPersisted(final Path path, final StoredDocument document) {
+        final StoredMetadata meta = document.getMetadata();
+        if (Objects.isNull(meta)) {
+            throw new AetherException(AetherFailure.Internal, "Document missing metadata: " + path);
+        }
+        final T resource = gson.fromJson(document.getResource(), resourceType);
+        if (Objects.isNull(resource)) {
+            throw new AetherException(AetherFailure.Internal, "Document missing resource: " + path);
+        }
+        return new DefaultAetherPersisted<>(
+                new DefaultAetherResourceMetadata(
+                        meta.getId(),
+                        meta.getCreatedAt(),
+                        meta.getUpdatedAt(),
+                        meta.getVersion(),
+                        meta.getCreatedBy(),
+                        meta.getUpdatedBy()),
+                resource);
     }
 
     private ExceptionalResponse<AetherAck> writePersisted(

@@ -1,16 +1,19 @@
 package org.dempsay.aether.store.fs;
 
+import java.nio.file.NoSuchFileException;
 import java.nio.file.Path;
 import java.time.Clock;
 import java.time.Instant;
 import java.util.Objects;
 import java.util.UUID;
+import java.util.concurrent.atomic.AtomicReference;
 import java.util.function.Supplier;
 
 import com.google.gson.Gson;
 import com.google.gson.JsonElement;
 
 import org.dempsay.aether.api.access.AetherPrincipal;
+import org.dempsay.aether.api.failure.AetherException;
 import org.dempsay.aether.api.failure.AetherFailure;
 import org.dempsay.aether.api.failure.AetherResponses;
 import org.dempsay.aether.api.store.AetherAck;
@@ -22,6 +25,7 @@ import org.dempsay.aether.api.store.UpdateOptions;
 import org.dempsay.aether.store.fs.StoredDocument.StoredMetadata;
 import org.dempsay.utils.exceptional.api.ExceptionalListener;
 import org.dempsay.utils.exceptional.api.ExceptionalResponse;
+import org.dempsay.utils.exceptional.api.ExceptionalSupplier;
 
 /**
  * Filesystem JSON {@link AetherSingletonStore} using Gson.
@@ -77,6 +81,7 @@ public class FileSystemAetherSingletonStore<T> implements AetherSingletonStore<T
         this.versionGenerator = Objects.requireNonNull(versionGenerator, "versionGenerator");
         this.gson = GsonSupport.createGson();
         this.documentIo = new DocumentIo(gson);
+        this.documentIo.cleanupStaleTemps(documentPath.getParent());
     }
 
     @Override
@@ -192,24 +197,56 @@ public class FileSystemAetherSingletonStore<T> implements AetherSingletonStore<T
     }
 
     private ExceptionalResponse<AetherPersisted<T>> readPersisted(final ExceptionalListener onError) {
-        final ExceptionalResponse<AetherPersisted<T>> read = documentIo.read(documentPath).chain(
-                (listener, document) -> {
-                    final StoredMetadata meta = document.getMetadata();
-                    final T resource = gson.fromJson(document.getResource(), resourceType);
-                    return ExceptionalResponse.success(new DefaultAetherPersisted<>(
-                            new DefaultAetherResourceMetadata(
-                                    meta.getId(),
-                                    meta.getCreatedAt(),
-                                    meta.getUpdatedAt(),
-                                    meta.getVersion(),
-                                    meta.getCreatedBy(),
-                                    meta.getUpdatedBy()),
-                            resource));
-                });
+        final AtomicReference<Exception> cause = new AtomicReference<>();
+        final ExceptionalResponse<StoredDocument> read = documentIo.read(documentPath, cause::set);
         if (read.wasError()) {
-            return AetherResponses.fail(onError, AetherFailure.NotFound, "Failed to read singleton");
+            return failRead(onError, cause.get());
         }
-        return read;
+        final ExceptionalResponse<AetherPersisted<T>> persisted = ExceptionalSupplier.of(
+                () -> toPersisted(read.response()))
+                .with(cause::set)
+                .execute();
+        if (persisted.wasError()) {
+            return failRead(onError, cause.get());
+        }
+        return persisted;
+    }
+
+    private ExceptionalResponse<AetherPersisted<T>> failRead(
+            final ExceptionalListener onError,
+            final Exception error) {
+        if (error instanceof NoSuchFileException) {
+            return AetherResponses.fail(
+                    onError,
+                    AetherFailure.NotFound,
+                    "Singleton not found: " + documentPath,
+                    error);
+        }
+        return AetherResponses.fail(
+                onError,
+                AetherFailure.Internal,
+                "Failed to read singleton: " + documentPath,
+                error);
+    }
+
+    private AetherPersisted<T> toPersisted(final StoredDocument document) {
+        final StoredMetadata meta = document.getMetadata();
+        if (Objects.isNull(meta)) {
+            throw new AetherException(AetherFailure.Internal, "Document missing metadata: " + documentPath);
+        }
+        final T resource = gson.fromJson(document.getResource(), resourceType);
+        if (Objects.isNull(resource)) {
+            throw new AetherException(AetherFailure.Internal, "Document missing resource: " + documentPath);
+        }
+        return new DefaultAetherPersisted<>(
+                new DefaultAetherResourceMetadata(
+                        meta.getId(),
+                        meta.getCreatedAt(),
+                        meta.getUpdatedAt(),
+                        meta.getVersion(),
+                        meta.getCreatedBy(),
+                        meta.getUpdatedBy()),
+                resource);
     }
 
     private ExceptionalResponse<AetherAck> writePersisted(final AetherPersisted<T> persisted) {
